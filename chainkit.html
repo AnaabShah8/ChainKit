@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChainKit — Multi-Chain EVM Developer Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #04020a;
+      --bg-surface: #0a0616;
+      --glass: rgba(16, 10, 32, 0.68);
+      --glass-hover: rgba(24, 15, 48, 0.82);
+      --border: rgba(167, 139, 250, 0.14);
+      --border-strong: rgba(167, 139, 250, 0.28);
+      --border-glow: rgba(131, 110, 249, 0.65);
+      --text-primary: #f7f5ff;
+      --text-secondary: #b5aad8;
+      --text-muted: #766a9c;
+      --purple: #836ef9;
+      --purple-bright: #a78bfa;
+      --purple-light: #ddd6fe;
+      --purple-deep: #5b21b6;
+      --magenta: #d946ef;
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --red: #fb7185;
+      --red-soft: rgba(251, 113, 133, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg-void);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Monad-Style Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .dot-matrix {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(167, 139, 250, 0.16) 1px, transparent 1px);
+      background-size: 26px 26px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 15%, #000 30%, transparent 100%);
+    }
+
+    .aurora {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+    .aurora-1 {
+      width: 620px; height: 620px;
+      background: radial-gradient(circle, rgba(131, 110, 249, 0.45), rgba(76, 29, 149, 0.08) 70%);
+      top: -220px; right: -100px;
+    }
+    .aurora-2 {
+      width: 480px; height: 480px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.32), rgba(59, 7, 100, 0.05) 70%);
+      bottom: -160px; left: 14%;
+      animation-delay: -7s;
+    }
+    .aurora-3 {
+      width: 340px; height: 340px;
+      background: radial-gradient(circle, rgba(217, 70, 239, 0.2), transparent 70%);
+      top: 42%; right: 20%;
+      animation-delay: -12s;
+    }
+
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-40px, 30px) scale(1.12); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #06030e; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(131, 110, 249, 0.38);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(167, 139, 250, 0.7); }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 276px;
+      background: rgba(9, 5, 20, 0.84);
+      backdrop-filter: blur(22px);
+      border-right: 1px solid var(--border);
+      padding: 22px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 10px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #836ef9 0%, #a855f7 55%, #d946ef 100%);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      box-shadow: 0 0 28px rgba(131, 110, 249, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-version {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--purple-light);
+      background: rgba(131, 110, 249, 0.18);
+      border: 1px solid rgba(131, 110, 249, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .nav-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 0 12px 8px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 11px 12px;
+      border-radius: 11px;
+      text-align: left;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      transition: all 0.22s var(--spring);
+    }
+
+    .nav-btn:hover {
+      color: #fff;
+      background: rgba(131, 110, 249, 0.12);
+      transform: translateX(3px);
+    }
+
+    .nav-btn.active {
+      color: #fff;
+      background: linear-gradient(90deg, rgba(131, 110, 249, 0.3), rgba(168, 85, 247, 0.08));
+      border-color: rgba(131, 110, 249, 0.48);
+      box-shadow: 0 6px 22px rgba(131, 110, 249, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-icon {
+      width: 20px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--purple-bright);
+      flex-shrink: 0;
+    }
+
+    .cmd-shortcut {
+      width: 100%;
+      background: rgba(131, 110, 249, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 13px;
+      transition: all 0.2s var(--spring);
+    }
+    .cmd-shortcut:hover {
+      border-color: var(--border-glow);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(131, 110, 249, 0.22);
+    }
+
+    .kbd {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--purple-light);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px;
+      border-radius: 13px;
+      background: linear-gradient(150deg, rgba(131, 110, 249, 0.16), rgba(14, 9, 28, 0.78));
+      border: 1px solid rgba(131, 110, 249, 0.28);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .sidebar-footer strong {
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 12.5px;
+    }
+
+    /* Main Column */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 70px;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(4, 2, 10, 0.72);
+      backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 15;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(18, 12, 36, 0.88);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      max-width: 480px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .pulse-dot.ok {
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+    .pulse-dot.ok::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1.5px solid var(--green);
+      animation: ping 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    .pulse-dot.loading { background: var(--amber); }
+    .pulse-dot.err { background: var(--red); box-shadow: 0 0 10px var(--red); }
+
+    @keyframes ping {
+      75%, 100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .network-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: linear-gradient(135deg, rgba(131, 110, 249, 0.25), rgba(22, 14, 44, 0.92));
+      border: 1px solid rgba(131, 110, 249, 0.5);
+      color: #fff;
+      padding: 8px 15px;
+      border-radius: 11px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s var(--spring);
+    }
+    .network-trigger:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 26px rgba(131, 110, 249, 0.4);
+      border-color: var(--purple-bright);
+    }
+
+    .network-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--purple-bright);
+      box-shadow: 0 0 12px var(--purple-bright);
+    }
+
+    /* Main Content Container */
+    .content {
+      padding: 30px 34px 80px;
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* Scroll-Reveal Pop-Up Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px) scale(0.975);
+      transition: opacity 0.6s var(--spring), transform 0.6s var(--spring);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .d1 { transition-delay: 0.05s; }
+    .d2 { transition-delay: 0.11s; }
+    .d3 { transition-delay: 0.17s; }
+    .d4 { transition-delay: 0.23s; }
+
+    /* Hero Banner */
+    .hero {
+      position: relative;
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 24px;
+      background:
+        radial-gradient(640px 260px at 92% 0%, rgba(131, 110, 249, 0.3), transparent 72%),
+        radial-gradient(420px 220px at 10% 100%, rgba(217, 70, 239, 0.14), transparent 70%),
+        linear-gradient(145deg, rgba(24, 15, 50, 0.88), rgba(10, 6, 22, 0.94));
+      border: 1px solid rgba(167, 139, 250, 0.26);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--purple-light);
+      background: rgba(131, 110, 249, 0.18);
+      border: 1px solid rgba(131, 110, 249, 0.4);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      background: linear-gradient(95deg, #ffffff 25%, #c4b5fd 72%, #f0abfc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 14.5px;
+      max-width: 660px;
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    /* Spotlight Bento Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .spotlight {
+      position: relative;
+      overflow: hidden;
+    }
+    .spotlight::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(131, 110, 249, 0.18), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.25s;
+      pointer-events: none;
+    }
+    .spotlight:hover::before { opacity: 1; }
+
+    .stat-card {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 18px 20px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: transform 0.25s var(--spring), border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-glow);
+      box-shadow: 0 16px 36px rgba(131, 110, 249, 0.2);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-value {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Glass Cards */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .card-desc {
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      margin-top: -10px;
+      margin-bottom: 18px;
+    }
+
+    /* Live 3-Network Bento Grid */
+    .chain-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .chain-tile {
+      background: rgba(12, 7, 26, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.26s var(--spring);
+    }
+
+    .chain-tile:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-glow);
+      box-shadow: 0 16px 38px rgba(131, 110, 249, 0.24);
+    }
+
+    .chain-tile.selected {
+      background: linear-gradient(145deg, rgba(131, 110, 249, 0.24), rgba(16, 10, 32, 0.92));
+      border-color: var(--purple-bright);
+      box-shadow: 0 0 30px rgba(131, 110, 249, 0.26);
+    }
+
+    .chain-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chain-title {
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+
+    .chain-live-row {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Inputs & Forms */
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    input, select {
+      width: 100%;
+      background: rgba(5, 3, 12, 0.88);
+      color: #fff;
+      border: 1px solid rgba(167, 139, 250, 0.22);
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-family: var(--mono);
+      font-size: 13px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--purple-bright);
+      box-shadow: 0 0 0 3px rgba(131, 110, 249, 0.24);
+    }
+
+    input::placeholder { color: var(--text-muted); }
+
+    .input-row { display: flex; gap: 10px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    /* Buttons */
+    .btn {
+      background: linear-gradient(135deg, #836ef9, #6d28d9);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 11px;
+      padding: 10px 20px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 22px rgba(131, 110, 249, 0.34);
+      transition: all 0.2s var(--spring);
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(131, 110, 249, 0.52);
+      filter: brightness(1.08);
+    }
+    .btn:active { transform: translateY(0); }
+
+    .btn-ghost {
+      background: rgba(131, 110, 249, 0.1);
+      border: 1px solid rgba(167, 139, 250, 0.24);
+      color: var(--text-primary);
+      box-shadow: none;
+    }
+    .btn-ghost:hover {
+      background: rgba(131, 110, 249, 0.22);
+      border-color: var(--purple-bright);
+      box-shadow: 0 6px 18px rgba(131, 110, 249, 0.2);
+    }
+
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
+    .btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 6px; margin-left: 8px; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Badges & Result Panels */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-purple { background: rgba(131, 110, 249, 0.2); color: var(--purple-light); border: 1px solid rgba(131, 110, 249, 0.42); }
+    .badge-ok { background: var(--green-soft); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.36); }
+    .badge-err { background: var(--red-soft); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.36); }
+    .badge-warn { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.36); }
+
+    .result-box {
+      margin-top: 16px;
+      background: rgba(5, 3, 12, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 18px;
+    }
+
+    .empty { color: var(--text-muted); font-size: 13px; }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 11px 16px;
+      font-size: 13px;
+      align-items: center;
+    }
+    .kv-key { color: var(--text-secondary); }
+    .kv-val {
+      font-family: var(--mono);
+      word-break: break-all;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .err-box {
+      background: var(--red-soft);
+      border: 1px solid rgba(251, 113, 133, 0.36);
+      color: #fecdd3;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .log-card {
+      background: rgba(131, 110, 249, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+
+    .code-tag {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: rgba(131, 110, 249, 0.18);
+      color: var(--purple-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    /* Stylish Popups: Command Palette, Slide-Over Drawer & Toasts */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 1, 8, 0.74);
+      backdrop-filter: blur(10px);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .overlay.open { opacity: 1; pointer-events: auto; }
+
+    .modal {
+      position: fixed;
+      top: 15%;
+      left: 50%;
+      transform: translate(-50%, -18px) scale(0.95);
+      width: min(580px, 92vw);
+      background: linear-gradient(160deg, rgba(24, 16, 48, 0.97), rgba(10, 6, 22, 0.98));
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      border-radius: 18px;
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.72), 0 0 44px rgba(131, 110, 249, 0.26);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s var(--spring);
+      overflow: hidden;
+    }
+    .modal.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-head input {
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      padding: 6px 4px;
+      font-size: 14px;
+    }
+    .modal-body { padding: 10px; max-height: 360px; overflow-y: auto; }
+
+    .cmd-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      padding: 11px 13px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      transition: background 0.16s;
+    }
+    .cmd-item:hover { background: rgba(131, 110, 249, 0.22); }
+
+    .drawer {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      bottom: 12px;
+      width: min(410px, 92vw);
+      background: linear-gradient(165deg, rgba(22, 14, 46, 0.97), rgba(9, 5, 20, 0.98));
+      border: 1px solid rgba(167, 139, 250, 0.34);
+      border-radius: 18px;
+      padding: 24px;
+      z-index: 60;
+      transform: translateX(115%);
+      transition: transform 0.36s var(--spring);
+      box-shadow: -22px 0 64px rgba(0, 0, 0, 0.68);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-item {
+      padding: 15px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+      transition: all 0.22s var(--spring);
+    }
+    .drawer-item:hover {
+      border-color: var(--border-glow);
+      transform: translateX(-4px);
+      background: rgba(131, 110, 249, 0.14);
+    }
+    .drawer-item.active {
+      border-color: var(--purple-bright);
+      background: rgba(131, 110, 249, 0.24);
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 70;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      min-width: 260px;
+      max-width: 380px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(20, 13, 42, 0.95);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(131, 110, 249, 0.48);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.58), 0 0 24px rgba(131, 110, 249, 0.22);
+      color: #fff;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 0.35s var(--spring) forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 980px) {
+      body { flex-direction: column; }
+      .sidebar {
+        width: 100%; height: auto; position: relative;
+        border-right: none; border-bottom: 1px solid var(--border);
+        padding: 14px;
+      }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+      .nav-btn { width: auto; }
+      .sidebar-footer, .nav-section-label { display: none; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .chain-grid, .grid-2 { grid-template-columns: 1fr; }
+      .kv { grid-template-columns: 1fr; gap: 4px; }
+      .content { padding: 20px 16px 64px; }
+      .topbar { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Background -->
+  <div class="ambient-bg">
+    <div class="dot-matrix"></div>
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="aurora aurora-3"></div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">CK</div>
+      <div class="brand-name">ChainKit</div>
+      <span class="brand-version">EVM</span>
+    </div>
+
+    <div>
+      <div class="nav-section-label">Developer Modules</div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-page="explorer"><span class="nav-icon">◈</span>Network Explorer</button>
+        <button class="nav-btn" data-page="decoder"><span class="nav-icon">⚡</span>Transaction Decoder</button>
+        <button class="nav-btn" data-page="contract"><span class="nav-icon">{}</span>Smart Contract Inspector</button>
+        <button class="nav-btn" data-page="payments"><span class="nav-icon">$</span>USDC Payment Links</button>
+        <button class="nav-btn" data-page="settings"><span class="nav-icon">⚙</span>Network &amp; RPC Settings</button>
+      </nav>
+    </div>
+
+    <button class="cmd-shortcut" id="openCmdBtn">
+      <span>Command Palette</span>
+      <span class="kbd">Ctrl K</span>
+    </button>
+
+    <div class="sidebar-footer">
+      <strong>● Multi-RPC Failover Active</strong>
+      Defaulting to Arc Mainnet (native USDC gas). Read-only client — private keys are never requested.
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="main">
+    <header class="topbar">
+      <div class="status-pill">
+        <span class="pulse-dot loading" id="rpcDot"></span>
+        <span id="rpcStatusText">Connecting to Arc Mainnet...</span>
+      </div>
+
+      <div class="topbar-right">
+        <button class="network-trigger" id="openDrawerBtn">
+          <span class="network-dot"></span>
+          <span id="activeChainLabel">Arc Mainnet</span>
+          <span style="opacity:0.65; font-size:11px;">▾</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="refreshBtn">Sync All</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- PAGE 1: NETWORK EXPLORER -->
+      <section class="page active" id="page-explorer">
+        <div class="hero reveal">
+          <div class="hero-pill">● LIVE MULTI-CHAIN EVM ENGINE</div>
+          <h1>Explore Arc, Ethereum &amp; Robinhood Chain.</h1>
+          <p>Real-time JSON-RPC telemetry with automatic multi-endpoint failover, instant wallet and smart contract inspection, and transaction decoding—defaulting to Arc Mainnet with native USDC gas.</p>
+          <div class="input-row">
+            <input id="searchInput" type="text" placeholder="Paste any 42-character wallet address or 66-character transaction hash..." />
+            <button class="btn" id="searchBtn">Inspect</button>
+          </div>
+          <div class="chips">
+            <button class="btn btn-ghost btn-sm" data-sample="0x0000000000000000000000000000000000000000">Zero Address</button>
+            <button class="btn btn-ghost btn-sm" data-sample="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">vitalik.eth</button>
+            <button class="btn btn-ghost btn-sm" id="heroSwitchBtn">Switch Network ↗</button>
+          </div>
+        </div>
+
+        <!-- Live Telemetry Cards -->
+        <div class="stats-grid">
+          <div class="stat-card spotlight reveal d1">
+            <div class="stat-label">Latest Block <span class="badge badge-purple">LIVE</span></div>
+            <div class="stat-value" id="statBlock">—</div>
+            <div class="stat-sub" id="statEndpoint">Checking endpoint...</div>
+          </div>
+          <div class="stat-card spotlight reveal d2">
+            <div class="stat-label">Gas Price</div>
+            <div class="stat-value" id="statGas">—</div>
+            <div class="stat-sub" id="statGasCurrency">Native USDC gas</div>
+          </div>
+          <div class="stat-card spotlight reveal d3">
+            <div class="stat-label">Chain ID</div>
+            <div class="stat-value" id="statChainId">5042</div>
+            <div class="stat-sub" id="statNetworkType">EVM Layer 1</div>
+          </div>
+          <div class="stat-card spotlight reveal d4">
+            <div class="stat-label">RPC Latency</div>
+            <div class="stat-value" id="statLatency">—</div>
+            <div class="stat-sub">Direct JSON-RPC roundtrip</div>
+          </div>
+        </div>
+
+        <!-- Inspection Output -->
+        <div class="card reveal">
+          <div class="card-head">
+            <h2 class="card-title">Inspection Output</h2>
+            <span class="badge badge-purple" id="outputChainBadge">Arc Mainnet</span>
+          </div>
+          <div class="result-box" id="explorerResult" style="margin-top:0;">
+            <div class="empty">Enter an address or transaction hash above to inspect live balance, transaction count, and deployed bytecode.</div>
+          </div>
+        </div>
+
+        <!-- Live All-3-Networks Health Grid -->
+        <div class="card reveal">
+          <div class="card-head">
+            <h2 class="card-title">Active EVM Networks</h2>
+            <span class="badge badge-purple">Click any network to switch</span>
+          </div>
+          <div class="chain-grid" id="chainCardsGrid"></div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: TRANSACTION DECODER -->
+      <section class="page" id="page-decoder">
+        <div class="card reveal">
+          <div class="card-head">
+            <h2 class="card-title">Transaction Decoder</h2>
+            <span class="badge badge-purple">Method Signatures &amp; ERC-20 Event Logs</span>
+          </div>
+          <p class="card-desc">Decode execution status, exact gas fees, function selectors, and Transfer / Approval logs on the selected network.</p>
+          <label for="txInput">Transaction Hash (0x...)</label>
+          <div class="input-row">
+            <input id="txInput" type="text" placeholder="0x..." />
+            <button class="btn" id="decodeBtn">Decode Transaction</button>
+          </div>
+          <div class="result-box" id="decoderResult">
+            <div class="empty">Paste a 66-character transaction hash from the active network to decode its call data and event logs.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: SMART CONTRACT INSPECTOR -->
+      <section class="page" id="page-contract">
+        <div class="card reveal">
+          <div class="card-head">
+            <h2 class="card-title">Smart Contract Inspector</h2>
+            <span class="badge badge-purple">Read-Only eth_call</span>
+          </div>
+          <p class="card-desc">Verify deployed bytecode, inspect standard ERC-20 metadata, query holder token balances, or execute custom raw calldata.</p>
+          <label for="contractAddr">Smart Contract Address (0x...)</label>
+          <div class="input-row" style="margin-bottom: 14px;">
+            <input id="contractAddr" type="text" placeholder="0x..." />
+            <button class="btn" id="inspectContractBtn">Read Smart Contract</button>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="holderAddr">Optional: Check Token Balance for Holder Address (0x...)</label>
+              <input id="holderAddr" type="text" placeholder="0x... (optional)" />
+            </div>
+            <div>
+              <label for="rawCalldata">Optional: Custom Raw Calldata (0x...)</label>
+              <input id="rawCalldata" type="text" placeholder="0x06fdde03 (name())" />
+            </div>
+          </div>
+          <div class="chips">
+            <button class="btn btn-ghost btn-sm" id="sampleUsdcBtn">Load Ethereum USDC Example</button>
+          </div>
+          <div class="result-box" id="contractResult">
+            <div class="empty">Enter a deployed smart contract address to inspect its bytecode and ERC-20 properties.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: USDC PAYMENT LINKS -->
+      <section class="page" id="page-payments">
+        <div class="card reveal">
+          <div class="card-head">
+            <h2 class="card-title">USDC Payment Links</h2>
+            <span class="badge badge-purple">EIP-681 Wallet Standard</span>
+          </div>
+          <p class="card-desc">Generate precision-safe EIP-681 payment requests for wallets using exact BigInt atomic units.</p>
+          <div class="grid-2">
+            <div>
+              <label for="payRecipient">Recipient Wallet Address (0x...)</label>
+              <input id="payRecipient" type="text" placeholder="0x..." />
+            </div>
+            <div>
+              <label for="payAmount">Payment Amount (USDC)</label>
+              <input id="payAmount" type="text" inputmode="decimal" placeholder="25.50" />
+            </div>
+          </div>
+          <div style="margin-bottom: 16px;">
+            <label for="payToken">ERC-20 Token Contract Address (leave blank on Arc to use native USDC gas)</label>
+            <input id="payToken" type="text" placeholder="Leave blank for native USDC on Arc Mainnet" />
+          </div>
+          <button class="btn" id="genPayBtn">Generate Payment Link</button>
+          <div class="result-box" id="payResult">
+            <div class="empty">Enter a recipient address and payment amount to generate a standardized EIP-681 payment URI.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 5: NETWORK & RPC SETTINGS -->
+      <section class="page" id="page-settings">
+        <div class="card reveal">
+          <div class="card-head">
+            <h2 class="card-title">Network &amp; RPC Settings</h2>
+            <span class="badge badge-purple" id="settingsBadge">arc</span>
+          </div>
+          <p class="card-desc">Customize the primary RPC endpoint for the active network or reset to the verified multi-RPC defaults.</p>
+          <div class="grid-2">
+            <div>
+              <label for="cfgName">Network Name</label>
+              <input id="cfgName" type="text" />
+            </div>
+            <div>
+              <label for="cfgChainId">Chain ID (Decimal)</label>
+              <input id="cfgChainId" type="number" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="cfgSymbol">Native Currency Symbol</label>
+              <input id="cfgSymbol" type="text" />
+            </div>
+            <div>
+              <label for="cfgExplorer">Block Explorer Base URL</label>
+              <input id="cfgExplorer" type="text" />
+            </div>
+          </div>
+          <div style="margin-bottom: 16px;">
+            <label for="cfgRpc">Primary RPC Endpoint URL</label>
+            <input id="cfgRpc" type="text" />
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn" id="saveCfgBtn">Save &amp; Test RPC</button>
+            <button class="btn btn-ghost" id="resetCfgBtn">Reset Verified Defaults</button>
+          </div>
+          <div class="result-box" id="settingsResult">
+            <div class="empty">Changes are saved locally in your browser and tested immediately.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Backdrop -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Command Palette Popup (Ctrl + K) -->
+  <div class="modal" id="cmdModal" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="modal-head">
+      <span style="color:var(--purple-bright); font-size:15px;">⌘</span>
+      <input id="cmdInput" type="text" placeholder="Type a module name or network to jump..." />
+      <span class="kbd">ESC</span>
+    </div>
+    <div class="modal-body" id="cmdList"></div>
+  </div>
+
+  <!-- Slide-Over Network Switcher Drawer -->
+  <aside class="drawer" id="chainDrawer" aria-label="Network Switcher">
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <strong style="font-size:16.5px;">Select Active Network</strong>
+      <button class="btn btn-ghost btn-sm" id="closeDrawerBtn">✕</button>
+    </div>
+    <p style="font-size:12.5px; color:var(--text-secondary);">All 3 EVM networks include automatic multi-RPC failover. Arc Mainnet is the default.</p>
+    <div id="drawerChainList" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </aside>
+
+  <!-- Slide-In Toast Notifications -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script>
+    /* =========================================================================
+       1. VERIFIED NETWORK REGISTRY (Multi-RPC Failover, Arc Default)
+    ========================================================================= */
+    const DEFAULT_CHAINS = {
+      arc: {
+        id: "arc",
+        name: "Arc Mainnet",
+        chainId: 5042,
+        symbol: "USDC",
+        decimals: 18,
+        rpc: "https://rpc.mainnet.arc.io",
+        fallbacks: [
+          "https://rpc.drpc.mainnet.arc.io",
+          "https://rpc.blockdaemon.mainnet.arc.io"
+        ],
+        explorer: "https://explorer.arc.io",
+        usdc: "",
+        tag: "EVM Layer 1 • Native USDC Gas"
+      },
+      ethereum: {
+        id: "ethereum",
+        name: "Ethereum Mainnet",
+        chainId: 1,
+        symbol: "ETH",
+        decimals: 18,
+        rpc: "https://ethereum-rpc.publicnode.com",
+        fallbacks: [
+          "https://eth.drpc.org",
+          "https://1rpc.io/eth",
+          "https://cloudflare-eth.com"
+        ],
+        explorer: "https://etherscan.io",
+        usdc: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        tag: "EVM Layer 1 • Ethereum Mainnet"
+      },
+      robinhood: {
+        id: "robinhood",
+        name: "Robinhood Chain",
+        chainId: 4663,
+        symbol: "ETH",
+        decimals: 18,
+        rpc: "https://rpc.mainnet.chain.robinhood.com",
+        fallbacks: [
+          "https://robinhood.rpc.pinax.network"
+        ],
+        explorer: "https://robinhoodchain.blockscout.com",
+        usdc: "",
+        tag: "EVM Layer 2 • Arbitrum Orbit"
+      }
+    };
+
+    const STORAGE_KEY = "chainkit_pro_v4";
+    let chains = loadChains();
+    let activeChainKey = "arc";
+    const healthCache = {}; // { [chainId]: { ok, block, ms, endpoint, error } }
+
+    function loadChains() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && saved.arc && saved.ethereum && saved.robinhood) {
+          return {
+            arc: { ...DEFAULT_CHAINS.arc, ...saved.arc },
+            ethereum: { ...DEFAULT_CHAINS.ethereum, ...saved.ethereum },
+            robinhood: { ...DEFAULT_CHAINS.robinhood, ...saved.robinhood }
+          };
+        }
+      } catch {}
+      return structuredClone(DEFAULT_CHAINS);
+    }
+
+    function persistChains() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(chains));
+    }
+
+    /* =========================================================================
+       2. CORE UTILITIES (XSS-Safe, Precision BigInt Math, Clipboard)
+    ========================================================================= */
+    const $ = (id) => document.getElementById(id);
+
+    const Utils = {
+      escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      },
+      isAddress(value) {
+        return /^0x[a-fA-F0-9]{40}$/.test(value);
+      },
+      isTransactionHash(value) {
+        return /^0x[a-fA-F0-9]{64}$/.test(value);
+      },
+      hexToBigInt(hex) {
+        if (!hex || hex === "0x") return 0n;
+        return BigInt(hex);
+      },
+      formatUnits(val, decimals = 18, maxFrac = 6) {
+        const raw = typeof val === "bigint" ? val : this.hexToBigInt(val);
+        const base = 10n ** BigInt(decimals);
+        const whole = raw / base;
+        const frac = (raw % base)
+          .toString()
+          .padStart(decimals, "0")
+          .slice(0, maxFrac)
+          .replace(/0+$/, "");
+        return frac ? `${whole.toLocaleString()}.${frac}` : whole.toLocaleString();
+      },
+      parseUnits(amountStr, decimals) {
+        const clean = String(amountStr).trim();
+        if (!/^\d+(\.\d+)?$/.test(clean)) return null;
+        const [wholePart, fracPart = ""] = clean.split(".");
+        const paddedFrac = fracPart.slice(0, decimals).padEnd(decimals, "0");
+        const value = BigInt(wholePart) * (10n ** BigInt(decimals)) + BigInt(paddedFrac || "0");
+        return value > 0n ? value : null;
+      },
+      padAddress32(addr) {
+        return addr.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+      },
+      topicToAddress(topic) {
+        return topic && topic.length >= 42 ? "0x" + topic.slice(-40) : topic || "";
+      },
+      decodeAbiString(hex) {
+        if (!hex || hex === "0x") return null;
+        const clean = hex.slice(2);
+        try {
+          if (clean.length === 64) {
+            const bytes = clean.match(/.{1,2}/g).map((b) => parseInt(b, 16)).filter(Boolean);
+            return new TextDecoder().decode(new Uint8Array(bytes)).trim() || null;
+          }
+          if (clean.length >= 128) {
+            const len = parseInt(clean.slice(64, 128), 16);
+            const strHex = clean.slice(128, 128 + len * 2);
+            const bytes = (strHex.match(/.{1,2}/g) || []).map((b) => parseInt(b, 16));
+            return new TextDecoder().decode(new Uint8Array(bytes)).trim() || null;
+          }
+        } catch {}
+        return null;
+      },
+      shortHost(url) {
+        try { return new URL(url).hostname; } catch { return url; }
+      }
+    };
+
+    function showToast(message, icon = "✦") {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.innerHTML = `<span style="color:var(--purple-bright); font-size:15px;">${icon}</span><span>${Utils.escapeHtml(message)}</span>`;
+      $("toastStack").appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(10px)";
+        el.style.transition = "all 0.24s ease";
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    function copyText(text, label = "Copied to clipboard") {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label, "✓"));
+      }
+    }
+
+    function copyButtonHtml(value) {
+      return `<button class="btn btn-ghost btn-xs" data-copy="${Utils.escapeHtml(value)}">Copy</button>`;
+    }
+
+    document.addEventListener("click", (e) => {
+      const copyBtn = e.target.closest("[data-copy]");
+      if (copyBtn) copyText(copyBtn.dataset.copy, "Copied to clipboard");
+    });
+
+    /* =========================================================================
+       3. MULTI-RPC FAILOVER EVM ADAPTER
+    ========================================================================= */
+    class EvmAdapter {
+      constructor(config) {
+        this.config = config;
+      }
+
+      getEndpoints() {
+        const list = [this.config.rpc, ...(this.config.fallbacks || [])]
+          .map((u) => (u || "").trim())
+          .filter(Boolean);
+        return [...new Set(list)];
+      }
+
+      async singleRpc(url, method, params, timeoutMs = 8500) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        const start = performance.now();
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: Date.now(), method, params }),
+            signal: controller.signal
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const payload = await response.json();
+          if (payload.error) throw new Error(payload.error.message || JSON.stringify(payload.error));
+          return { result: payload.result, ms: Math.round(performance.now() - start), endpoint: url };
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async rpc(method, params = []) {
+        const endpoints = this.getEndpoints();
+        let lastError = new Error("No RPC endpoints configured");
+        for (const url of endpoints) {
+          try {
+            return await this.singleRpc(url, method, params);
+          } catch (err) {
+            lastError = err;
+          }
+        }
+        throw lastError;
+      }
+
+      async getTelemetry() {
+        const blockRes = await this.rpc("eth_blockNumber");
+        const workingUrl = blockRes.endpoint;
+        const [gasRes, chainRes] = await Promise.all([
+          this.singleRpc(workingUrl, "eth_gasPrice", []).catch(() => ({ result: "0x0" })),
+          this.singleRpc(workingUrl, "eth_chainId", []).catch(() => ({ result: "0x" + this.config.chainId.toString(16) }))
+        ]);
+        return {
+          blockNumber: Number(Utils.hexToBigInt(blockRes.result)),
+          gasGwei: Utils.formatUnits(gasRes.result, 9, 4),
+          chainId: Number(Utils.hexToBigInt(chainRes.result)),
+          latencyMs: blockRes.ms,
+          endpoint: workingUrl
+        };
+      }
+
+      async inspectAddress(address) {
+        const [bal, nonce, code] = await Promise.all([
+          this.rpc("eth_getBalance", [address, "latest"]),
+          this.rpc("eth_getTransactionCount", [address, "latest"]),
+          this.rpc("eth_getCode", [address, "latest"])
+        ]);
+        const isContract = Boolean(code.result && code.result !== "0x");
+        return {
+          address,
+          balance: Utils.formatUnits(bal.result, this.config.decimals),
+          symbol: this.config.symbol,
+          nonce: Number(Utils.hexToBigInt(nonce.result)),
+          isContract,
+          bytecodeBytes: isContract ? (code.result.length - 2) / 2 : 0
+        };
+      }
+
+      async getTransaction(hash) {
+        const [txRes, receiptRes] = await Promise.all([
+          this.rpc("eth_getTransactionByHash", [hash]),
+          this.rpc("eth_getTransactionReceipt", [hash]).catch(() => ({ result: null }))
+        ]);
+        return { tx: txRes.result, receipt: receiptRes.result };
+      }
+
+      async ethCall(to, data) {
+        const res = await this.rpc("eth_call", [{ to, data }, "latest"]);
+        return res.result;
+      }
+    }
+
+    const getAdapter = (key = activeChainKey) => new EvmAdapter(chains[key]);
+
+    /* =========================================================================
+       4. SCROLL-REVEAL & SPOTLIGHT INTERACTIONS
+    ========================================================================= */
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("visible");
+        });
+      },
+      { threshold: 0.08 }
+    );
+
+    document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+
+    function animateActivePage() {
+      document.querySelectorAll(".page.active .reveal").forEach((el, idx) => {
+        el.classList.remove("visible");
+        setTimeout(() => el.classList.add("visible"), 40 + idx * 55);
+      });
+    }
+
+    document.addEventListener("mousemove", (e) => {
+      const card = e.target.closest(".spotlight");
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    });
+
+    /* =========================================================================
+       5. NAVIGATION, COMMAND PALETTE & NETWORK DRAWER
+    ========================================================================= */
+    function switchPage(pageId) {
+      document.querySelectorAll(".nav-btn").forEach((btn) =>
+        btn.classList.toggle("active", btn.dataset.page === pageId)
+      );
+      document.querySelectorAll(".page").forEach((page) =>
+        page.classList.toggle("active", page.id === `page-${pageId}`)
+      );
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      animateActivePage();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) =>
+      btn.addEventListener("click", () => switchPage(btn.dataset.page))
+    );
+
+    function closePopups() {
+      $("overlay").classList.remove("open");
+      $("cmdModal").classList.remove("open");
+      $("chainDrawer").classList.remove("open");
+    }
+
+    function openDrawer() {
+      renderDrawer();
+      $("overlay").classList.add("open");
+      $("chainDrawer").classList.add("open");
+    }
+
+    function openCommandPalette() {
+      $("overlay").classList.add("open");
+      $("cmdModal").classList.add("open");
+      $("cmdInput").value = "";
+      renderCommandList("");
+      setTimeout(() => $("cmdInput").focus(), 60);
+    }
+
+    $("openDrawerBtn").addEventListener("click", openDrawer);
+    $("heroSwitchBtn").addEventListener("click", openDrawer);
+    $("closeDrawerBtn").addEventListener("click", closePopups);
+    $("openCmdBtn").addEventListener("click", openCommandPalette);
+    $("overlay").addEventListener("click", closePopups);
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        $("cmdModal").classList.contains("open") ? closePopups() : openCommandPalette();
+      }
+      if (e.key === "Escape") closePopups();
+    });
+
+    function renderCommandList(filter) {
+      const q = filter.toLowerCase();
+      const commands = [
+        { label: "Open Network Explorer", tag: "Module", run: () => switchPage("explorer") },
+        { label: "Open Transaction Decoder", tag: "Module", run: () => switchPage("decoder") },
+        { label: "Open Smart Contract Inspector", tag: "Module", run: () => switchPage("contract") },
+        { label: "Open USDC Payment Links", tag: "Module", run: () => switchPage("payments") },
+        { label: "Open Network & RPC Settings", tag: "Module", run: () => switchPage("settings") },
+        ...Object.values(chains).map((c) => ({
+          label: `Switch to ${c.name}`,
+          tag: `Chain ID ${c.chainId}`,
+          run: () => selectChain(c.id)
+        }))
+      ].filter((item) => item.label.toLowerCase().includes(q));
+
+      $("cmdList").innerHTML = "";
+      commands.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.className = "cmd-item";
+        btn.innerHTML = `<span>${Utils.escapeHtml(item.label)}</span><span class="badge badge-purple">${Utils.escapeHtml(item.tag)}</span>`;
+        btn.addEventListener("click", () => {
+          closePopups();
+          item.run();
+        });
+        $("cmdList").appendChild(btn);
+      });
+    }
+
+    $("cmdInput").addEventListener("input", (e) => renderCommandList(e.target.value));
+
+    /* =========================================================================
+       6. NETWORK RENDERING & LIVE 3-CHAIN HEARTBEAT
+    ========================================================================= */
+    function renderChainCards() {
+      const grid = $("chainCardsGrid");
+      grid.innerHTML = "";
+      ["arc", "ethereum", "robinhood"].forEach((key) => {
+        const c = chains[key];
+        const h = healthCache[key];
+        const statusHtml = !h
+          ? `<span style="color:var(--amber);">● Checking...</span>`
+          : h.ok
+            ? `<span style="color:var(--green);">● #${h.block.toLocaleString()}</span><span>${h.ms} ms</span>`
+            : `<span style="color:var(--red);">● Offline</span><span>Retry</span>`;
+
+        const tile = document.createElement("div");
+        tile.className = `chain-tile spotlight ${key === activeChainKey ? "selected" : ""}`;
+        tile.innerHTML = `
+          <div class="chain-tile-top">
+            <span class="chain-title">${Utils.escapeHtml(c.name)}</span>
+            <span class="badge badge-purple">${Utils.escapeHtml(c.symbol)}</span>
+          </div>
+          <div style="font-size:12.5px; color:var(--text-secondary);">${Utils.escapeHtml(c.tag)}</div>
+          <div style="font-family:var(--mono); font-size:11.5px; color:var(--text-muted); margin-top:6px;">
+            Chain ID: ${c.chainId}
+          </div>
+          <div class="chain-live-row">${statusHtml}</div>
+        `;
+        tile.addEventListener("click", () => selectChain(key));
+        grid.appendChild(tile);
+      });
+    }
+
+    function renderDrawer() {
+      const list = $("drawerChainList");
+      list.innerHTML = "";
+      ["arc", "ethereum", "robinhood"].forEach((key) => {
+        const c = chains[key];
+        const h = healthCache[key];
+        const status = !h
+          ? "Checking RPC..."
+          : h.ok
+            ? `Online • Block #${h.block.toLocaleString()} (${h.ms} ms)`
+            : "RPC unavailable";
+
+        const div = document.createElement("div");
+        div.className = `drawer-item ${key === activeChainKey ? "active" : ""}`;
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <strong>${Utils.escapeHtml(c.name)}</strong>
+            <span class="badge badge-purple">${Utils.escapeHtml(c.symbol)}</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-secondary);">${Utils.escapeHtml(c.tag)}</div>
+          <div style="font-family:var(--mono); font-size:11.5px; color:${h?.ok ? "var(--green)" : "var(--text-muted)"}; margin-top:6px;">
+            ${Utils.escapeHtml(status)}
+          </div>
+        `;
+        div.addEventListener("click", () => {
+          selectChain(key);
+          closePopups();
+        });
+        list.appendChild(div);
+      });
+    }
+
+    function syncSettingsForm() {
+      const c = chains[activeChainKey];
+      $("settingsBadge").textContent = c.id;
+      $("cfgName").value = c.name;
+      $("cfgChainId").value = c.chainId;
+      $("cfgSymbol").value = c.symbol;
+      $("cfgExplorer").value = c.explorer;
+      $("cfgRpc").value = c.rpc;
+      $("payToken").value = c.usdc || "";
+    }
+
+    function setTopStatus(state, text) {
+      $("rpcDot").className = `pulse-dot ${state}`;
+      $("rpcStatusText").textContent = text;
+    }
+
+    async function refreshActiveTelemetry() {
+      const c = chains[activeChainKey];
+      setTopStatus("loading", `Syncing ${c.name}...`);
+      $("statBlock").textContent = "...";
+      $("statGas").textContent = "...";
+      $("statChainId").textContent = c.chainId;
+      $("statLatency").textContent = "...";
+      $("statGasCurrency").textContent = `Native ${c.symbol} gas`;
+      $("statNetworkType").textContent = c.tag;
+
+      try {
+        const t = await getAdapter(activeChainKey).getTelemetry();
+        healthCache[activeChainKey] = {
+          ok: true,
+          block: t.blockNumber,
+          ms: t.latencyMs,
+          endpoint: t.endpoint
+        };
+        $("statBlock").textContent = `#${t.blockNumber.toLocaleString()}`;
+        $("statGas").textContent = `${t.gasGwei} Gwei`;
+        $("statChainId").textContent = t.chainId;
+        $("statLatency").textContent = `${t.latencyMs} ms`;
+        $("statEndpoint").textContent = `via ${Utils.shortHost(t.endpoint)}`;
+        setTopStatus("ok", `${c.name} • #${t.blockNumber.toLocaleString()} (${t.latencyMs} ms)`);
+      } catch (err) {
+        healthCache[activeChainKey] = { ok: false, error: err.message };
+        $("statBlock").textContent = "Offline";
+        $("statGas").textContent = "—";
+        $("statLatency").textContent = "—";
+        $("statEndpoint").textContent = "All endpoints failed";
+        setTopStatus("err", `${c.name} RPC unavailable`);
+      }
+      renderChainCards();
+    }
+
+    async function pingAllNetworks() {
+      await Promise.all(
+        ["arc", "ethereum", "robinhood"].map(async (key) => {
+          try {
+            const t = await getAdapter(key).getTelemetry();
+            healthCache[key] = {
+              ok: true,
+              block: t.blockNumber,
+              ms: t.latencyMs,
+              endpoint: t.endpoint
+            };
+          } catch (err) {
+            healthCache[key] = { ok: false, error: err.message };
+          }
+        })
+      );
+      renderChainCards();
+      const activeHealth = healthCache[activeChainKey];
+      if (activeHealth?.ok) {
+        refreshActiveTelemetry();
+      }
+    }
+
+    function selectChain(key) {
+      activeChainKey = key;
+      const c = chains[key];
+      $("activeChainLabel").textContent = c.name;
+      $("outputChainBadge").textContent = c.name;
+      syncSettingsForm();
+      renderChainCards();
+      showToast(`Switched active network to ${c.name}`);
+      refreshActiveTelemetry();
+    }
+
+    $("refreshBtn").addEventListener("click", () => {
+      showToast("Syncing all 3 EVM networks...", "↻");
+      refreshActiveTelemetry();
+      pingAllNetworks();
+    });
+
+    /* =========================================================================
+       7. NETWORK EXPLORER, TRANSACTION DECODER, CONTRACT INSPECTOR & PAYMENTS
+    ========================================================================= */
+    async function runExplorerSearch(rawInput) {
+      const query = rawInput.trim();
+      const box = $("explorerResult");
+
+      if (Utils.isTransactionHash(query)) {
+        $("txInput").value = query;
+        switchPage("decoder");
+        decodeTransaction(query);
+        return;
+      }
+
+      if (!Utils.isAddress(query)) {
+        box.innerHTML = `<div class="err-box">Please enter a valid 42-character EVM wallet address or 66-character transaction hash.</div>`;
+        return;
+      }
+
+      const c = chains[activeChainKey];
+      box.innerHTML = `<div class="empty">Querying ${Utils.escapeHtml(c.name)}...</div>`;
+      try {
+        const info = await getAdapter().inspectAddress(query);
+        const typeBadge = info.isContract
+          ? `<span class="badge badge-purple">Smart Contract (${info.bytecodeBytes.toLocaleString()} bytes)</span>`
+          : `<span class="badge badge-ok">Externally Owned Account (Wallet)</span>`;
+        const explorerLink = c.explorer
+          ? `<a href="${Utils.escapeHtml(c.explorer)}/address/${info.address}" target="_blank" rel="noreferrer" style="color:var(--purple-bright); text-decoration:none;">Open in Block Explorer ↗</a>`
+          : "—";
+
+        box.innerHTML = `
+          <div class="kv">
+            <div class="kv-key">Address</div>
+            <div class="kv-val">${Utils.escapeHtml(info.address)} ${copyButtonHtml(info.address)}</div>
+            <div class="kv-key">Account Type</div>
+            <div class="kv-val">${typeBadge}</div>
+            <div class="kv-key">Native Balance</div>
+            <div class="kv-val">${Utils.escapeHtml(info.balance)} ${Utils.escapeHtml(info.symbol)}</div>
+            <div class="kv-key">Transaction Count (Nonce)</div>
+            <div class="kv-val">${info.nonce.toLocaleString()}</div>
+            <div class="kv-key">Block Explorer</div>
+            <div class="kv-val">${explorerLink}</div>
+          </div>
+        `;
+        showToast(`Loaded account details from ${c.name}`);
+      } catch (err) {
+        box.innerHTML = `<div class="err-box">RPC Error: ${Utils.escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    $("searchBtn").addEventListener("click", () => runExplorerSearch($("searchInput").value));
+    $("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runExplorerSearch($("searchInput").value);
+    });
+    document.querySelectorAll("[data-sample]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("searchInput").value = btn.dataset.sample;
+        runExplorerSearch(btn.dataset.sample);
+      });
+    });
+
+    const KNOWN_SELECTORS = {
+      "0xa9059cbb": "transfer(address to, uint256 value)",
+      "0x095ea7b3": "approve(address spender, uint256 value)",
+      "0x23b872dd": "transferFrom(address from, address to, uint256 value)",
+      "0xd0e30db0": "deposit()",
+      "0x2e1a7d4d": "withdraw(uint256 wad)",
+      "0x38ed1739": "swapExactTokensForTokens(...)",
+      "0x7ff36ab5": "swapExactETHForTokens(...)",
+      "0x04e45aaf": "exactInputSingle(...)"
+    };
+    const TOPIC_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+    const TOPIC_APPROVAL = "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925";
+
+    async function decodeTransaction(hashInput) {
+      const hash = hashInput.trim();
+      const box = $("decoderResult");
+      if (!Utils.isTransactionHash(hash)) {
+        box.innerHTML = `<div class="err-box">Invalid transaction hash. It must be 66 characters starting with 0x.</div>`;
+        return;
+      }
+
+      const c = chains[activeChainKey];
+      box.innerHTML = `<div class="empty">Fetching and decoding transaction on ${Utils.escapeHtml(c.name)}...</div>`;
+      try {
+        const { tx, receipt } = await getAdapter().getTransaction(hash);
+        if (!tx) {
+          box.innerHTML = `<div class="err-box">Transaction not found on ${Utils.escapeHtml(c.name)}. Make sure you selected the correct network.</div>`;
+          return;
+        }
+
+        const status = receipt ? (receipt.status === "0x1" ? "SUCCESS" : "REVERTED") : "PENDING";
+        const statusBadge = status === "SUCCESS" ? "badge-ok" : status === "REVERTED" ? "badge-err" : "badge-warn";
+        const inputData = tx.input || "0x";
+        const selector = inputData.length >= 10 ? inputData.slice(0, 10).toLowerCase() : null;
+        const method = inputData === "0x"
+          ? `Native ${c.symbol} Transfer`
+          : KNOWN_SELECTORS[selector] || `Smart Contract Call (${selector})`;
+
+        const gasUsed = receipt ? Utils.hexToBigInt(receipt.gasUsed) : null;
+        const gasPrice = receipt?.effectiveGasPrice
+          ? Utils.hexToBigInt(receipt.effectiveGasPrice)
+          : Utils.hexToBigInt(tx.gasPrice);
+        const feeText = gasUsed !== null
+          ? `${gasUsed.toLocaleString()} gas • ${Utils.formatUnits(gasUsed * gasPrice, 18, 8)} ${c.symbol}`
+          : "Pending";
+        const blockText = tx.blockNumber ? `#${Number(Utils.hexToBigInt(tx.blockNumber)).toLocaleString()}` : "Pending";
+
+        const logs = (receipt?.logs || []).map((log, i) => {
+          const t0 = (log.topics?.[0] || "").toLowerCase();
+          if ((t0 === TOPIC_TRANSFER || t0 === TOPIC_APPROVAL) && log.topics.length >= 3) {
+            const label = t0 === TOPIC_TRANSFER ? "ERC-20 Transfer" : "ERC-20 Approval";
+            return `
+              <div class="log-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                  <span class="badge badge-purple">Log #${i} • ${label}</span>
+                  <span class="code-tag">${Utils.escapeHtml(log.address)}</span>
+                </div>
+                <div class="kv">
+                  <div class="kv-key">From</div><div class="kv-val">${Utils.escapeHtml(Utils.topicToAddress(log.topics[1]))}</div>
+                  <div class="kv-key">To / Spender</div><div class="kv-val">${Utils.escapeHtml(Utils.topicToAddress(log.topics[2]))}</div>
+                  <div class="kv-key">Raw Value</div><div class="kv-val">${Utils.hexToBigInt(log.data).toString()}</div>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="log-card">
+              <span class="badge badge-purple">Log #${i} • Event</span>
+              <span class="code-tag" style="margin-left:8px;">${Utils.escapeHtml(log.address)}</span>
+            </div>
+          `;
+        }).join("");
+
+        box.innerHTML = `
+          <div class="kv">
+            <div class="kv-key">Execution Status</div><div class="kv-val"><span class="badge ${statusBadge}">${status}</span></div>
+            <div class="kv-key">Decoded Method</div><div class="kv-val"><span class="code-tag">${Utils.escapeHtml(method)}</span></div>
+            <div class="kv-key">Block Number</div><div class="kv-val">${Utils.escapeHtml(blockText)}</div>
+            <div class="kv-key">From Address</div><div class="kv-val">${Utils.escapeHtml(tx.from)} ${copyButtonHtml(tx.from)}</div>
+            <div class="kv-key">To Address</div><div class="kv-val">${Utils.escapeHtml(tx.to || "Smart Contract Creation")}</div>
+            <div class="kv-key">Value Transferred</div><div class="kv-val">${Utils.formatUnits(tx.value, c.decimals)} ${Utils.escapeHtml(c.symbol)}</div>
+            <div class="kv-key">Gas Used &amp; Fee</div><div class="kv-val">${Utils.escapeHtml(feeText)}</div>
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:13.5px; font-weight:600; margin-bottom:6px;">Decoded Event Logs (${(receipt?.logs || []).length})</div>
+          ${logs || `<div class="empty">No event logs emitted by this transaction.</div>`}
+        `;
+        showToast("Transaction decoded successfully");
+      } catch (err) {
+        box.innerHTML = `<div class="err-box">RPC Error: ${Utils.escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    $("decodeBtn").addEventListener("click", () => decodeTransaction($("txInput").value));
+    $("txInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") decodeTransaction($("txInput").value);
+    });
+
+    // Smart Contract Inspector
+    $("sampleUsdcBtn").addEventListener("click", () => {
+      if (activeChainKey !== "ethereum") selectChain("ethereum");
+      $("contractAddr").value = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
+      $("holderAddr").value = "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045";
+      showToast("Loaded Ethereum USDC smart contract sample");
+    });
+
+    $("inspectContractBtn").addEventListener("click", async () => {
+      const addr = $("contractAddr").value.trim();
+      const holder = $("holderAddr").value.trim();
+      const rawData = $("rawCalldata").value.trim();
+      const box = $("contractResult");
+
+      if (!Utils.isAddress(addr)) {
+        box.innerHTML = `<div class="err-box">Please enter a valid 42-character smart contract address.</div>`;
+        return;
+      }
+
+      box.innerHTML = `<div class="empty">Inspecting bytecode and executing read-only contract calls...</div>`;
+      const a = getAdapter();
+      try {
+        const info = await a.inspectAddress(addr);
+        if (!info.isContract) {
+          box.innerHTML = `<div class="err-box">No deployed smart contract bytecode found at this address on ${Utils.escapeHtml(chains[activeChainKey].name)}.</div>`;
+          return;
+        }
+
+        const [nameHex, symbolHex, decimalsHex, supplyHex] = await Promise.all([
+          a.ethCall(addr, "0x06fdde03").catch(() => null),
+          a.ethCall(addr, "0x95d89b41").catch(() => null),
+          a.ethCall(addr, "0x313ce567").catch(() => null),
+          a.ethCall(addr, "0x18160ddd").catch(() => null)
+        ]);
+
+        const name = Utils.decodeAbiString(nameHex) || "—";
+        const symbol = Utils.decodeAbiString(symbolHex) || "—";
+        const decimals = decimalsHex && decimalsHex !== "0x" ? Number(Utils.hexToBigInt(decimalsHex)) : null;
+        const supply = supplyHex && decimals !== null ? `${Utils.formatUnits(supplyHex, decimals, 2)} ${symbol}` : "—";
+
+        let extraRows = "";
+        if (Utils.isAddress(holder)) {
+          const balHex = await a.ethCall(addr, "0x70a08231" + Utils.padAddress32(holder)).catch(() => null);
+          const formatted = balHex && decimals !== null ? `${Utils.formatUnits(balHex, decimals)} ${symbol}` : "Call reverted";
+          extraRows += `<div class="kv-key">Holder Token Balance</div><div class="kv-val">${Utils.escapeHtml(formatted)}</div>`;
+        }
+        if (rawData && /^0x[a-fA-F0-9]+$/.test(rawData)) {
+          const customRes = await a.ethCall(addr, rawData).catch((e) => `Reverted: ${e.message}`);
+          extraRows += `<div class="kv-key">Custom eth_call Result</div><div class="kv-val">${Utils.escapeHtml(customRes)}</div>`;
+        }
+
+        box.innerHTML = `
+          <div class="kv">
+            <div class="kv-key">Contract Address</div><div class="kv-val">${Utils.escapeHtml(addr)} ${copyButtonHtml(addr)}</div>
+            <div class="kv-key">Deployed Bytecode</div><div class="kv-val">${info.bytecodeBytes.toLocaleString()} bytes</div>
+            <div class="kv-key">Token Name</div><div class="kv-val">${Utils.escapeHtml(name)}</div>
+            <div class="kv-key">Token Symbol</div><div class="kv-val">${Utils.escapeHtml(symbol)}</div>
+            <div class="kv-key">Decimals</div><div class="kv-val">${decimals ?? "—"}</div>
+            <div class="kv-key">Total Supply</div><div class="kv-val">${Utils.escapeHtml(supply)}</div>
+            ${extraRows}
+          </div>
+        `;
+        showToast("Smart contract read completed");
+      } catch (err) {
+        box.innerHTML = `<div class="err-box">Smart Contract Read Error: ${Utils.escapeHtml(err.message)}</div>`;
+      }
+    });
+
+    // USDC Payment Links (Exact BigInt EIP-681)
+    $("genPayBtn").addEventListener("click", () => {
+      const recipient = $("payRecipient").value.trim();
+      const amountStr = $("payAmount").value.trim();
+      const token = $("payToken").value.trim();
+      const c = chains[activeChainKey];
+      const box = $("payResult");
+
+      if (!Utils.isAddress(recipient)) {
+        box.innerHTML = `<div class="err-box">Please enter a valid 42-character recipient wallet address.</div>`;
+        return;
+      }
+
+      const isTokenMode = Boolean(token && Utils.isAddress(token));
+      const decimals = isTokenMode ? 6 : c.decimals;
+      const atomic = Utils.parseUnits(amountStr, decimals);
+
+      if (!atomic) {
+        box.innerHTML = `<div class="err-box">Please enter a valid positive numeric amount (for example, 25.50).</div>`;
+        return;
+      }
+
+      const uri = isTokenMode
+        ? `ethereum:${token}@${c.chainId}/transfer?address=${recipient}&uint256=${atomic.toString()}`
+        : `ethereum:${recipient}@${c.chainId}?value=${atomic.toString()}`;
+
+      const modeLabel = isTokenMode
+        ? "ERC-20 USDC Transfer (6 decimals)"
+        : `Native ${c.symbol} Payment (${c.decimals} decimals)`;
+
+      box.innerHTML = `
+        <div class="kv">
+          <div class="kv-key">Target Network</div><div class="kv-val">${Utils.escapeHtml(c.name)} (Chain ID ${c.chainId})</div>
+          <div class="kv-key">Payment Mode</div><div class="kv-val">${Utils.escapeHtml(modeLabel)}</div>
+          <div class="kv-key">EIP-681 Payment URI</div><div class="kv-val">${Utils.escapeHtml(uri)} ${copyButtonHtml(uri)}</div>
+        </div>
+      `;
+      showToast("EIP-681 payment link generated");
+    });
+
+    // Network & RPC Settings
+    $("saveCfgBtn").addEventListener("click", async () => {
+      const c = chains[activeChainKey];
+      c.name = $("cfgName").value.trim() || c.name;
+      c.chainId = Number($("cfgChainId").value) || c.chainId;
+      c.symbol = $("cfgSymbol").value.trim() || c.symbol;
+      c.explorer = $("cfgExplorer").value.trim();
+      c.rpc = $("cfgRpc").value.trim() || c.rpc;
+      persistChains();
+
+      $("activeChainLabel").textContent = c.name;
+      $("outputChainBadge").textContent = c.name;
+      $("settingsResult").innerHTML = `<div class="empty">Saved. Testing RPC endpoint...</div>`;
+
+      try {
+        const t = await getAdapter().getTelemetry();
+        $("settingsResult").innerHTML = `
+          <span class="badge badge-ok">Connected</span>
+          <span style="margin-left:8px; font-family:var(--mono); font-size:12.5px;">
+            Block #${t.blockNumber.toLocaleString()} • Chain ID ${t.chainId} • ${t.latencyMs} ms (${Utils.escapeHtml(Utils.shortHost(t.endpoint))})
+          </span>
+        `;
+        showToast(`${c.name} RPC connected`, "✓");
+        refreshActiveTelemetry();
+      } catch (err) {
+        $("settingsResult").innerHTML = `<div class="err-box">Saved, but connection failed: ${Utils.escapeHtml(err.message)}</div>`;
+      }
+    });
+
+    $("resetCfgBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      chains = structuredClone(DEFAULT_CHAINS);
+      selectChain("arc");
+      pingAllNetworks();
+      $("settingsResult").innerHTML = `<span class="badge badge-purple">Verified multi-RPC defaults restored</span>`;
+    });
+
+    /* =========================================================================
+       8. INITIALIZATION
+    ========================================================================= */
+    syncSettingsForm();
+    renderChainCards();
+    animateActivePage();
+    refreshActiveTelemetry();
+    pingAllNetworks();
+  </script>
+</body>
+</html>
